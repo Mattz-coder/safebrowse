@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#3b82f6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SafeBrowse">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Navegador restrito com sites pré-autorizados">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>SafeBrowse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ═══ LOCK SCREEN (fullscreen blocker) ═══ -->
+  <div id="lock-screen">
+    <div class="lock-content">
+      <div class="lock-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0110 0v4"/>
+        </svg>
+      </div>
+      <h2>SafeBrowse Bloqueado</h2>
+      <p>Este dispositivo está em modo restrito.<br>Digite o PIN para desbloquear.</p>
+      <input type="password" id="lock-pin" placeholder="PIN" inputmode="numeric" pattern="[0-9]*" autocomplete="off" />
+      <p class="lock-err" id="lock-err">PIN incorreto</p>
+      <br>
+      <button id="lock-btn">Desbloquear</button>
+    </div>
+  </div>
+
+  <!-- ═══ LAUNCHER ═══ -->
+  <div id="launcher">
+    <div class="l-header">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+            <circle cx="12" cy="12" r="8"/>
+            <circle cx="12" cy="12" r="2.5" fill="#fff" stroke="none"/>
+            <path d="M8 20L6 22"/>
+          </svg>
+        </div>
+        <h1>SafeBrowse</h1>
+      </div>
+      <div class="h-actions">
+        <button class="btn-i" id="btn-exit" title="Sair (requer PIN)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+        <button class="btn-i" id="btn-fs" title="Tela Cheia">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+        </button>
+        <button class="btn-i" id="btn-config" title="Configurações">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="l-body" id="l-body"></div>
+  </div>
+
+  <!-- ═══ BROWSER ═══ -->
+  <div id="browser">
+    <div class="toolbar">
+      <button class="nav" id="btn-home" title="Início">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </button>
+      <button class="nav" id="btn-back" title="Voltar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="nav" id="btn-fwd" title="Avançar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="nav" id="btn-reload" title="Recarregar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+      </button>
+      <div class="url-bar">
+        <svg class="lock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        <span id="url-text">—</span>
+      </div>
+    </div>
+    <div class="frame-wrap">
+      <div class="ld" id="ld-bar"></div>
+      <iframe id="main-frame"
+        sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox"
+        allow="fullscreen; autoplay; encrypted-media"
+        allowfullscreen></iframe>
+      <div class="blocked" id="blocked">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+        </svg>
+        <h2>Site Bloqueado</h2>
+        <p id="blocked-msg">Este site não está na lista de sites autorizados.</p>
+        <button class="btn-primary" id="btn-blocked-home">Voltar ao Início</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CONFIG ═══ -->
+  <div class="overlay" id="cfg-overlay">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>⚙️ Configurações</h2>
+        <button class="btn-i" id="btn-close-cfg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="panel-body">
+        <p class="section-lbl" style="margin-top:0">Adicionar Site</p>
+        <div class="form-row">
+          <input type="text" id="input-name" placeholder="Nome (ex: Google)" autocomplete="off" />
+          <input type="url" id="input-url" placeholder="URL (ex: https://google.com)" autocomplete="off" />
+          <button class="btn-add" id="btn-add-site">Adicionar</button>
+        </div>
+        <p class="section-lbl">Sites Cadastrados</p>
+        <ul class="cfg-list" id="cfg-list"></ul>
+        <p class="section-lbl" style="margin-top:28px">Segurança — PIN</p>
+        <div id="pin-section"></div>
+        <p class="section-lbl" style="margin-top:24px">Segurança — Bloqueio</p>
+        <div id="lockdown-section"></div>
+      </div>
+      <div class="panel-foot">
+        <button class="btn-primary" id="btn-done-cfg">Concluído</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PIN to open config ═══ -->
+  <div class="overlay" id="pw-overlay">
+    <div class="pw-panel">
+      <h3>🔒 Acesso Restrito</h3>
+      <p>Digite o PIN de administrador.</p>
+      <input type="password" id="input-pw" placeholder="PIN" inputmode="numeric" pattern="[0-9]*" autocomplete="off" />
+      <p class="pw-err" id="pw-err">PIN incorreto</p>
+      <div class="pw-actions">
+        <button class="btn-ghost" id="btn-cancel-pw">Cancelar</button>
+        <button class="btn-primary" id="btn-confirm-pw">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ EXIT DIALOG ═══ -->
+  <div class="overlay" id="exit-overlay">
+    <div class="pw-panel">
+      <h3>🚪 Sair do SafeBrowse</h3>
+      <p>Digite o PIN para sair do modo bloqueado.</p>
+      <input type="password" id="exit-pin" placeholder="PIN" inputmode="numeric" pattern="[0-9]*" autocomplete="off" />
+      <p class="pw-err" id="exit-err">PIN incorreto</p>
+      <div class="pw-actions">
+        <button class="btn-ghost" id="btn-exit-cancel">Cancelar</button>
+        <button class="btn-primary" id="btn-exit-confirm">Desbloquear e Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ INSTALL BANNER ═══ -->
+  <div class="install-banner" id="install-banner">
+    <p>
+      Instalar SafeBrowse
+      <small>Adicione à tela inicial para tela cheia</small>
+    </p>
+    <button class="btn-install" id="btn-install-app">Instalar</button>
+    <button class="btn-dismiss" id="btn-dismiss-install">✕</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
